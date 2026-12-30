@@ -1,0 +1,33 @@
+name: Apply NeutralWire entry
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: add-neutralwire
+          fetch-depth: 0
+      - name: Add NeutralWire entry
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('README.md')
+          s = p.read_text(encoding='utf-8')
+          anchor = '\n### 🛠️ Utilities\n'
+          row = '-   **[rninej/NeutralWire](https://github.com/rninej/NeutralWire)** [![GitHub stars](https://img.shields.io/github/stars/rninej/NeutralWire?style=social)](https://github.com/rninej/NeutralWire): Search news stories, compare left, centre and right coverage of the same story, check outlet bias ratings, and find blind spots where one side has little coverage.'
+          assert 'rninej/NeutralWire' not in s
+          assert s.count(anchor) == 1
+          s = s.replace(anchor, '\n' + row + anchor, 1)
+          p.write_text(s, encoding='utf-8')
+          PY
+          git config user.name "rninej"
+          git config user.email "rninej@users.noreply.github.com"
+          git add README.md
+          git diff --cached --check
+          git commit -m "Add rninej/NeutralWire to Search"
+          git push origin HEAD:add-neutralwire
